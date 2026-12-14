@@ -46,12 +46,7 @@ function downloadAndExtract(url, destination, strip) {
           .then(resolve, reject);
         unzip_stream.on('error', reject);
       } else {
-        const tar_stream = tar.x({ cwd: destination, strip });
-        response
-          .pipe(tar_stream)
-          .on('finish', resolve)
-          .on('error', reject);
-        tar_stream.on('error', reject);
+        tar.x({ cwd: destination, strip, input: response }).then(resolve, reject);
       }
 
     }).on('error', reject);
