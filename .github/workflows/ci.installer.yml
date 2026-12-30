@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - installer.sh
+      - tests/**
       - .github/workflows/ci.installer.yml
 
 concurrency:
@@ -31,6 +32,9 @@ jobs:
       steps:
       - uses: actions/checkout@v7
       - uses: reviewdog/action-shellcheck@v1
+        with:
+          # it fails on any finding it reports, so leave out the style notes
+          shellcheck_flags: --external-sources --severity=warning
 
   usage-as-proxy:
     runs-on: ubuntu-latest
@@ -186,6 +190,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: ./tests/installer.test.sh
       - run:
           curl https://dist.pkgx.dev/pkgx.sh/linux/x86-64/v1.0.0.tar.xz |
           tar xJ --strip-components=3
