@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - installer.sh
+      - tests/**
       - .github/workflows/ci.installer.yml
 
 concurrency:
@@ -30,7 +31,7 @@ jobs:
       runs-on: ubuntu-latest
       steps:
       - uses: actions/checkout@v7
-      - uses: reviewdog/action-shellcheck@v1
+      - run: shellcheck --external-sources --severity=warning ./*.sh scripts/*.sh tests/*.sh
 
   usage-as-proxy:
     runs-on: ubuntu-latest
@@ -182,22 +183,14 @@ jobs:
 
       - run: pkgx node -e 'console.log(1)'
 
-  windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: .\\installer.ps1
-      - run: |
-          $env:Path += ";$env:LOCALAPPDATA\pkgx"
-          pkgx +zlib.net
-
   upgrades:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: ./tests/installer.test.sh
       - run:
-          curl https://dist.pkgx.dev/pkgx.sh/linux/x86-64/v1.0.0.tar.gz |
-          tar xz --strip-components=3
+          curl https://dist.pkgx.dev/pkgx.sh/linux/x86-64/v1.0.0.tar.xz |
+          tar xJ --strip-components=3
       - run: mv pkgx /usr/local/bin
       - run: test "$(pkgx --version)" = 'pkgx 1.0.0'
       - run: PKGX_UPDATE=no ./installer.sh

@@ -105,6 +105,12 @@ _install_pkgx() {
   unset tmpdir pipe
 }
 
+# not `pkgx semverator`: an old pkgx cannot download it
+_is_newer() {
+  test "$1" != "$2" &&
+    test "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1)" = "$1"
+}
+
 _pkgx_is_old() {
   if [ "$PKGX_UPDATE" = no ]; then
     return 1
@@ -114,7 +120,7 @@ _pkgx_is_old() {
     old_version=$(echo $old_version | cut -d' ' -f2)
     major_version=$(echo $new_version | cut -d. -f1)
 
-    /usr/local/bin/pkgx --silent semverator gt $new_version $old_version
+    _is_newer "$new_version" "$old_version"
   fi
 }
 
@@ -126,7 +132,7 @@ _pkgm_is_old() {
     old_version=$(pkgm --version || echo pkgm 0)
     old_version=$(echo $old_version | cut -d' ' -f2)
 
-    /usr/local/bin/pkgx --silent semverator gt $new_version $old_version
+    _is_newer "$new_version" "$old_version"
   fi
 }
 

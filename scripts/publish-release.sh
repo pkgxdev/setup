@@ -1,4 +1,5 @@
 #!/usr/bin/env -S pkgx +bun +npm +gum bash -eo pipefail
+# shellcheck shell=bash
 
 cd "$(dirname "$0")"/..
 
