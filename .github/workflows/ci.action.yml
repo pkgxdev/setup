@@ -122,3 +122,20 @@ jobs:
           name: action
       - uses: ./
       - run: pkgx node -e 'console.log(1)'
+
+  # the other jobs on these run the unbundled source, but releases ship the bundle
+  bundle:
+    needs: dist
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-latest
+          - windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: action
+      - uses: ./
+      - run: pkgx --version
